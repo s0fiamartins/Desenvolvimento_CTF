@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VulnLab · Exercícios</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="./">Vuln<i>Lab</i></a>
+  <nav><a href="./#teoria">Teoria</a><a href="lab">Exercícios</a><a href="app">Desafio</a></nav>
+</div></header>
+<div class="page-head"><div class="wrap" style="max-width:860px">
+  <span class="pill">Exercícios</span>
+  <h1>Prática de Vulnerabilidades</h1>
+</div></div>
+
+<main class="doc">
+
+  <section class="lab a" id="idor">
+    <h2>1. Broken Access Control (IDOR)</h2>
+    <p>Este endpoint devolve perfis pelo número no URL e não verifica quem pergunta. Existe um perfil que não devia ser público. Encontra-o.</p>
+    <p><code>GET /api/lab/idor/1</code></p>
+    <div class="row">
+      <div><label for="i1">ID do perfil</label><input id="i1" value="1"></div>
+      <button class="btn" id="b1">Pedir perfil</button>
+    </div>
+    <pre class="out" id="o1"></pre>
+  </section>
+
+  <section class="lab b" id="jwt">
+    <h2>2. Broken Authentication (JWT)</h2>
+    <p>Recebe um token de utilizador normal. O segredo de assinatura é <code>secret</code>. Decodifica o token, muda <code>role</code> para <code>admin</code>, assina de novo (por exemplo em jwt.io) e envia.</p>
+    <button class="btn ghost" id="b2a">Obter token</button>
+    <pre class="out" id="o2a"></pre>
+    <label for="i2">Token alterado</label>
+    <div class="row"><input id="i2"><button class="btn" id="b2">Enviar</button></div>
+    <pre class="out" id="o2"></pre>
+  </section>
+
+  <section class="lab c3" id="supply">
+    <h2>3. Supply Chain</h2>
+    <p>A aplicação depende de código de terceiros. Na pasta do projeto (onde está o <code>composer.lock</code>) corre <code>php audit.php</code> e descobre qual é o package vulnerável que ela usa.</p>
+    <div class="row">
+      <div><label for="i3">Nome do package (vendor/nome)</label><input id="i3"></div>
+      <button class="btn" id="b3">Responder</button>
+    </div>
+    <pre class="out" id="o3"></pre>
+  </section>
+
+  <p style="margin-top:30px"><a class="btn" href="app">Começa o CTF</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const j=async(u,o)=>JSON.stringify(await (await fetch(u,o)).json(),null,2);
+const P=b=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+$('b1').onclick=async()=>$('o1').textContent=await j('api/lab/idor/'+encodeURIComponent($('i1').value));
+$('b2a').onclick=async()=>$('o2a').textContent=await j('api/lab/jwt/token');
+$('b2').onclick=async()=>$('o2').textContent=await j('api/lab/jwt',P({token:$('i2').value}));
+$('b3').onclick=async()=>$('o3').textContent=await j('api/lab/supply',P({answer:$('i3').value}));
+</script>
+</body>
+</html>

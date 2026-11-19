@@ -1,0 +1,4 @@
+# Para o Apache do XAMPP (o servidor embutido usa o router.php)
+RewriteEngine On
+RewriteRule ^api/ api.php [L]
+RewriteRule ^(lab|app)$ $1.html [L]

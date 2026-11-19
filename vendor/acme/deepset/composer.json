@@ -1,0 +1,8 @@
+{
+  "name": "acme/deepset",
+  "description": "Cria arrays aninhados a partir de caminhos (a.b.c). Biblioteca fictícia, vulnerável de propósito.",
+  "version": "1.2.0",
+  "type": "library",
+  "license": "MIT",
+  "autoload": { "psr-4": { "Acme\\Deepset\\": "src/" } }
+}

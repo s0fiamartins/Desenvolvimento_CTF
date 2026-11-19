@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudNotes</title>
+<link rel="stylesheet" href="style.css">
+<style>
+input:focus{border-color:#0b6b5d}
+/* a app tem identidade própria: é um produto "real", não a página do projeto */
+:root{--acc:#0b6b5d}
+body{background:#f6f7f5}
+.app-top{background:#fff;border-bottom:1px solid var(--line)}
+.app-top .in{max-width:900px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.app-top b{font:700 19px var(--disp);color:var(--acc)}
+.wrap{max-width:900px;margin:0 auto;padding:24px 20px 60px}
+.cols{display:grid;grid-template-columns:200px 1fr;gap:28px}
+.side h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 8px}
+.side ul{list-style:none;margin:0;padding:0}
+.side li button{all:unset;display:block;width:100%;padding:6px 8px;border-radius:4px;cursor:pointer;font-size:14px}
+.side li button:hover,.side li button.on{background:#e6ebe8}
+.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:18px;box-shadow:0 3px 0 #e6ebe8}
+.panel h2{font-size:16px;margin:0 0 10px}
+.panel p{margin:4px 0 10px;color:var(--mut);font-size:14px}
+.btn{background:var(--acc);border-color:var(--acc);border-radius:6px}.btn:hover{background:#08524a;box-shadow:none;transform:none}
+.btn.ghost{background:none;color:var(--fg);border-color:#b8bdc9}
+html{background:#f6f7f5}
+.login{max-width:380px;margin:80px auto;background:#fff;border:1px solid var(--line);border-top:6px solid var(--acc);border-radius:12px;padding:28px 28px 22px;box-shadow:0 6px 0 #e6ebe8;width:calc(100% - 32px)}
+.login h1{margin:4px 0 10px}
+.kicker{color:var(--mut);font-size:13px;margin:12px 0 0}
+.kicker a{color:var(--acc)}
+.err{color:var(--bad);font-size:14px;margin-top:8px}
+.link{all:unset;color:var(--acc);cursor:pointer;text-decoration:underline;font-size:14px}
+@media(max-width:700px){.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="loginView" class="login" hidden>
+  <p style="margin:0;font:700 20px var(--disp);color:var(--acc)">CloudNotes</p>
+  <h1 style="font-size:24px">Entrar</h1>
+  <label for="email">Email</label><input id="email" value="ana@cloudnotes.local">
+  <label for="pass">Password</label><input id="pass" type="password">
+  <p style="margin-top:14px"><button class="btn" id="loginBtn">Entrar</button></p>
+  <p class="err" id="loginErr"></p>
+  <p class="kicker">Conta de teste: ana@cloudnotes.local / ana123</p>
+  <p class="kicker"><a href="./">← Voltar ao VulnLab</a></p>
+</div>
+
+<div id="appView" hidden>
+  <header class="app-top"><div class="in">
+    <b>CloudNotes</b>
+    <span><span id="who" class="mono" style="font-size:13px"></span> · <button class="link" id="logout">Sair</button></span>
+  </div></header>
+  <div class="wrap"><div class="cols">
+    <aside class="side"><h3>As minhas notas</h3><ul id="notes"></ul></aside>
+    <section>
+      <div class="panel"><h2>Nota</h2>
+        <div class="row"><div><label for="nid">Nota n.º</label><input id="nid" value="1"></div><button class="btn" id="getNote">Abrir</button></div>
+        <pre class="out" id="noteOut"></pre></div>
+      <div class="panel"><h2>Administração</h2><p>Reservado a administradores.</p>
+        <button class="btn ghost" id="adminBtn">Abrir painel</button><pre class="out" id="adminOut"></pre></div>
+      <div class="panel"><h2>Preferências</h2><p>Guarda uma preferência indicando o caminho, por exemplo <code>ui.theme</code>.</p>
+        <div class="row"><div><label for="spath">Caminho</label><input id="spath" value="ui.theme"></div>
+        <div><label for="sval">Valor</label><input id="sval" value="dark"></div></div>
+        <p style="margin-top:12px"><button class="btn" id="setBtn">Guardar</button> <button class="btn ghost" id="resetBtn">Reiniciar estado do servidor</button></p>
+        <pre class="out" id="setOut"></pre></div>
+      <div class="panel"><h2>Submeter flag</h2>
+        <div class="row"><div><label for="flag">FLAG{parte1-parte2-parte3}</label><input id="flag"></div><button class="btn" id="flagBtn">Enviar</button></div>
+        <pre class="out" id="flagOut"></pre></div>
+    </section>
+  </div></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const api=async(u,o={})=>{const r=await fetch(u,{headers:{'Content-Type':'application/json'},...o});return {s:r.status,d:await r.json()}};
+const show=(id,x)=>$(id).textContent=JSON.stringify(x,null,2);
+const post=(b)=>({method:'POST',body:JSON.stringify(b)});
+async function init(){
+  const r=await api('api/me');
+  const ok=r.s===200;
+  $('loginView').hidden=ok;$('appView').hidden=!ok;
+  if(!ok)return;
+  $('who').textContent=r.d.email;
+  const n=await api('api/notes');
+  $('notes').innerHTML='';
+  n.d.forEach(x=>{const li=document.createElement('li'),b=document.createElement('button');
+    b.textContent='Nota n.º '+x.id;b.onclick=()=>{$('nid').value=x.id;$('getNote').click()};li.append(b);$('notes').append(li)});
+}
+$('loginBtn').onclick=async()=>{
+  const r=await api('api/login',post({email:$('email').value,password:$('pass').value}));
+  if(r.s===200){$('loginErr').textContent='';init()}else $('loginErr').textContent=r.d.error;
+};
+$('pass').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
+$('logout').onclick=async()=>{await api('api/logout',{method:'POST'});init()};
+$('getNote').onclick=async()=>show('noteOut',(await api('api/notes/'+encodeURIComponent($('nid').value))).d);
+$('adminBtn').onclick=async()=>show('adminOut',(await api('api/admin')).d);
+$('setBtn').onclick=async()=>{let v=$('sval').value;try{v=JSON.parse(v)}catch(e){}
+  show('setOut',(await api('api/settings',post({path:$('spath').value,value:v}))).d)};
+$('resetBtn').onclick=async()=>show('setOut',(await api('api/reset',{method:'POST'})).d);
+$('flagBtn').onclick=async()=>show('flagOut',(await api('api/flag',post({flag:$('flag').value}))).d);
+init();
+</script>
+</body>
+</html>

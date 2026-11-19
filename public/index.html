@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VulnLab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="./">Vuln<i>Lab</i></a>
+  <nav><a href="#teoria">Teoria</a><a href="lab">Exercícios</a><a href="#ctf">Desafio</a></nav>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>Muda um número no URL. <em>Vê o que não devias.</em></h1>
+    <p>Três falhas reais do OWASP Top 10, explicadas com exemplos, praticadas em exercícios curtos e escondidas numa aplicação onde tens de as encontrar.</p>
+    <a class="btn" href="#ctf">Capture the Flag</a><a class="btn ghost" href="#teoria">Explicação Teórica</a>
+  </div>
+  <div class="win">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="url">localhost:3000/api/notes/<b>3</b></span></div>
+<pre><span class="c">// sessão da Ana (user id 1)</span>
+{
+  <span class="k">"id"</span>: 3,
+  <span class="k">"user_id"</span>: <span class="r">3</span>,
+  <span class="k">"text"</span>: <span class="s">"Nota privada do admin…"</span>
+}</pre>
+  </div>
+</div></section>
+
+<div id="teoria"></div>
+
+<section class="vuln a"><div class="wrap">
+  <div class="txt">
+    <div class="tag"><span>A01</span>OWASP 2021</div>
+    <h2>Broken Access Control</h2>
+    <p>O controlo de acesso em aplicações web é o processo de garantir que apenas utilizadores autorizados têm acesso a recursos e funcionalidades específicas da aplicação. É composto por duas partes principais: autenticação e autorização.</p>
+    <p>A autenticação consiste em verificar a identidade do utilizador e garantir que apenas utilizadores legítimos podem aceder à aplicação. Pode ser feita através de palavras-passe, tokens de acesso, certificados digitais, entre outros meios. Já a autorização garante que um utilizador autenticado aceda apenas aos recursos e funcionalidades para os quais tem permissão, recorrendo a permissões e a papéis atribuídos aos utilizadores.</p>
+    <p>O controlo de acesso é essencial para proteger dados e sistemas, impedindo acessos não autorizados e defendendo a aplicação contra ameaças como ataques de força bruta, roubo de identidade e fuga de informações confidenciais.</p>
+    <p>Por exemplo, o servidor pode saber quem és, mas não verificar se tens autorização para aceder a um determinado recurso. Basta alterar o identificador no URL para abrir os dados de outra pessoa. A isto chama-se IDOR.</p>
+    <a class="more" href="lab#idor">Praticar o IDOR →</a>
+  </div>
+  <div class="win">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="url">/perfil/<b>2</b></span></div>
+<pre><span class="c">GET /perfil/1</span>   <span class="s">200</span>  o teu perfil
+<span class="c">GET /perfil/2</span>   <span class="r">200</span>  perfil de outra pessoa
+<span class="c">GET /perfil/3</span>   <span class="r">200</span>  perfil do admin</pre>
+  </div>
+</div></section>
+
+<section class="vuln b rev"><div class="wrap">
+  <div class="txt">
+    <div class="tag"><span>A07</span>OWASP 2021</div>
+    <h2>Authentication Failures</h2>
+    <p>Uma falha de autenticação é uma vulnerabilidade de cibersegurança que ocorre quando os mecanismos responsáveis por confirmar a identidade de um utilizador, dispositivo ou sistema são fracos, estão mal configurados ou podem ser facilmente contornados. Quando o sistema não consegue verificar de forma fiável quem está a tentar aceder aos recursos, um atacante pode assumir a identidade de um utilizador legítimo e obter controlo sobre a conta.</p>
+    <p>Esta vulnerabilidade pode manifestar-se através da utilização de palavras-passe fracas ou predefinidas, da ausência de proteção contra ataques de força bruta ou <em>credential stuffing</em>, que consiste em testar automaticamente milhares de combinações obtidas em acessos vazados, e da falta de autenticação multifator (MFA). Também podem existir falhas na gestão de sessões, como tokens que não expiram após terminar a sessão, identificadores previsíveis ou expostos no URL e processos inseguros de recuperação de palavra-passe, permitindo que terceiros sequestram contas sem conhecerem as credenciais originais.</p>
+    <p>Num JWT, por exemplo, o conteúdo é dividido em três partes. Se o segredo utilizado para assinar o token for fraco, qualquer pessoa pode descobri-lo, alterar o <code>role</code> para <code>admin</code> e voltar a assinar o token, fazendo com que o servidor o aceite.</p>
+    <a class="more" href="lab#jwt">Praticar com JWT →</a>
+  </div>
+  <div class="win">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">cookie: token</span></div>
+    <div class="jwt"><span class="h">eyJhbGciOiJIUzI1NiJ9</span>.<span class="p">eyJpZCI6MSwicm9sZSI6InVzZXIifQ</span>.<span class="g">kT3xq9…</span></div>
+    <div class="dec">payload: { "id": 1, "role": "<b>user</b>" }<br>mudar para → "role": "<b>admin</b>"</div>
+  </div>
+</div></section>
+
+<section class="vuln c3"><div class="wrap">
+  <div class="txt">
+    <div class="tag"><span>A06</span>OWASP 2021 · componentes vulneráveis</div>
+    <h2>Supply Chain</h2>
+    <p>Uma vulnerabilidade na cadeia de abastecimento (<em>supply chain</em>) é uma falha ou ponto fraco num fornecedor, parceiro ou componente externo que pode ser explorado para interromper operações ou comprometer um sistema. Este conceito aplica-se tanto à logística física, envolvendo fornecedores, matérias-primas e transporte, como à cibersegurança e ao desenvolvimento de software, abrangendo bibliotecas, atualizações e prestadores de serviços.</p>
+    <p>Na cibersegurança, estas falhas acontecem quando atacantes aproveitam um fornecedor ou componente de confiança que está menos protegido para atingir o alvo principal. O ataque pode gerar um efeito dominó, uma vez que um único componente comprometido pode ser utilizado por milhares de organizações. Isto acontece frequentemente através de bibliotecas de terceiros vulneráveis, pacotes maliciosos que imitam nomes legítimos (<em>typosquatting</em>), conflitos entre pacotes internos e públicos (<em>dependency confusion</em>) ou atualizações oficiais adulteradas na origem por um fornecedor comprometido.</p>
+    <p>A tua aplicação é tão segura como o código de terceiros em que confia. Uma dependência com uma CVE conhecida pode abrir uma porta sem que o teu código próprio contenha qualquer erro.</p>
+    <a class="more" href="lab#supply">Praticar com audit →</a>
+  </div>
+  <div class="win">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">terminal</span></div>
+<pre><span class="c">$ php audit.php</span>
+<span class="k">acme/deepset</span>  &lt;1.2.1
+<span class="chip hi">HIGH</span>Prototype Pollution
+fix available: <span class="s">1.2.1</span></pre>
+  </div>
+</div></section>
+
+<section class="ctf" id="ctf"><div class="wrap">
+  <h2>Capture the Flag</h2>
+  <p>O CloudNotes é uma aplicação de notas com as três falhas escondidas. Não há pistas. Cada falha dá-te uma parte da flag.</p>
+  <div class="flag"><span>FLAG{</span><span class="slot a">parte 1</span>-<span class="slot b">parte 2</span>-<span class="slot c3">parte 3</span><span>}</span></div>
+  <div><a class="btn" href="app">Entrar no CloudNotes</a></div>
+</div></section>
+
+<footer class="foot">VulnLab corre apenas em localhost. Não publiques esta aplicação na internet.</footer>
+</body>
+</html>

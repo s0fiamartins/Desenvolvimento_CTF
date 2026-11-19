@@ -1,0 +1,11 @@
+{
+  "acme/deepset": [
+    {
+      "id": "VULNLAB-2026-0001",
+      "title": "Prototype pollution em zipObjectDeep() via caminho __proto__",
+      "severity": "high",
+      "affected": "<1.2.1",
+      "fixed": "1.2.1"
+    }
+  ]
+}
