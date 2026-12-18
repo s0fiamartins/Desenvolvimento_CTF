@@ -1,4 +1,4 @@
-# VulnLab — CTF educativo em PHP
+# VulnLab: CTF educativo em PHP
 
 O VulnLab é uma aplicação web local para aprender sobre segurança de aplicações através de explicações, exercícios curtos e um desafio Capture the Flag (CTF). O desafio principal está apresentado como o **CloudNotes**, uma aplicação fictícia de notas.
 
