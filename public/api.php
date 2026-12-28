@@ -11,7 +11,7 @@ const FLAG_1 = '1d0r';
 const FLAG_2 = 'jwt_f0rg3d';
 const FLAG_3 = 'pr0t0_p0llut3d';
 const FULL_FLAG = 'FLAG{' . FLAG_1 . '-' . FLAG_2 . '-' . FLAG_3 . '}';
-const LAB_SECRET = 'secret';
+const LAB_SECRET = 'changeme';          // exercício de JWT em /lab: fraco de propósito
 
 function out(array $data, int $status = 200): never {
     http_response_code($status);
@@ -125,28 +125,7 @@ if ($route === '/flag' && $method === 'POST') {
     out(['correct' => $ok, 'msg' => $ok ? '🚩 Parabéns, completaste o desafio!' : 'Flag errada.']);
 }
 
-// ---------- mini-exercícios (labs, sem BD) ----------
-if (preg_match('#^/lab/idor/(\d+)$#', $route, $m) && $method === 'GET') {
-    $profiles = [
-        1 => ['id' => 1, 'name' => 'visitante', 'bio' => 'Perfil normal.'],
-        2 => ['id' => 2, 'name' => 'colega',    'bio' => 'Outro perfil normal.'],
-        7 => ['id' => 7, 'name' => 'secreto',   'bio' => 'LAB{idor_encontrado}'],
-    ];
-    $p = $profiles[(int) $m[1]] ?? null;
-    $p ? out($p) : out(['error' => 'não existe'], 404);
-}
-if ($route === '/lab/jwt/token' && $method === 'GET') {
-    out(['token' => jwt_sign(['user' => 'aluno', 'role' => 'user'], LAB_SECRET)]);
-}
-if ($route === '/lab/jwt' && $method === 'POST') {
-    $d = jwt_verify((string) ($body['token'] ?? ''), LAB_SECRET);
-    if (!$d) out(['error' => 'token inválido'], 401);
-    out(($d['role'] ?? null) === 'admin' ? ['flag' => 'LAB{jwt_forjado}'] : ['msg' => 'És só user.']);
-}
-if ($route === '/lab/supply' && $method === 'POST') {
-    $a = strtolower(trim((string) ($body['answer'] ?? '')));
-    $ok = in_array($a, ['acme/deepset', 'deepset'], true);
-    out($ok ? ['flag' => 'LAB{supply_chain_ok}'] : ['msg' => 'Não é esse. Corre php audit.php.']);
-}
+// ---------- exercícios da página /lab (sem BD) ----------
+require __DIR__ . '/../src/lab.php';
 
 out(['error' => 'rota não encontrada'], 404);

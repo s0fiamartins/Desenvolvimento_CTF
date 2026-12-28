@@ -5,6 +5,51 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VulnLab · Exercícios</title>
 <link rel="stylesheet" href="style.css">
+<style>
+.page-head p{color:#b9bee6;margin:10px 0 0;max-width:40em}
+.lab{scroll-margin-top:16px}
+.lab-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.goal{font-size:14px;color:var(--mut);margin:2px 0 0}
+.badge{font:700 12px var(--mono);color:var(--mut);white-space:nowrap}
+.lab.solved .badge{color:#0d7f5c}
+.lab.solved .badge::before{content:"✓ "}
+.block{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+.block h3{font-size:15px;margin:0 0 8px;font-family:var(--disp)}
+.hint{font:13px var(--mono);color:#b8bdc9;background:var(--ink);padding:3px 8px;border-radius:5px;float:right}
+/* consola de pedidos (labs 1 e 3) */
+.con{background:var(--ink);border-radius:10px;overflow:hidden;margin-top:10px}
+.con .bar{display:flex;align-items:center;background:#1a1d44;font:13px var(--mono)}
+.con .verb{padding:9px 12px;color:var(--amb);font-weight:700}
+.con .path{flex:1;min-width:0;background:none;border:0;color:#e6e8ff;font:13px var(--mono);padding:9px 4px}
+.con .path:focus{outline:none;background:#0d0f2a}
+.con .send{background:var(--acc);color:#fff;border:0;padding:9px 16px;font:700 13px var(--disp);cursor:pointer}
+.con.c3 .send{background:#0d7f5c}
+.con textarea{width:100%;box-sizing:border-box;background:#0d0f2a;border:0;border-top:1px solid #272c5e;color:#c7d0ff;font:13px/1.6 var(--mono);padding:10px 12px;resize:vertical}
+.con textarea:focus{outline:none}
+.res{background:#0d0f2a;color:#d7dbff;margin:0;padding:12px;font:13px/1.55 var(--mono);white-space:pre-wrap;word-break:break-all;min-height:38px;border-top:1px solid #272c5e}
+.res .st{color:#7c82b8}
+.note{border-radius:8px;padding:9px 13px;margin-top:10px;font-size:14px}
+.note:empty{display:none}
+.note.ok{background:#e3f6ef;color:#0b5a42}.note.no{background:#fdebe6;color:#8a2a12}
+.flabel{font-size:13px;color:var(--mut);margin:10px 0 4px;font-weight:500}
+.mini{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:8px}
+.mini>div{flex:1;min-width:130px}.mini input{margin:0}
+.btn.sm{padding:8px 14px;font-size:13px}
+.lab.a .btn:not(.ghost){background:#c93a18;border-color:#c93a18}
+.lab.c3 .btn:not(.ghost){background:#0d7f5c;border-color:#0d7f5c}
+.lab.b .btn:not(.ghost){background:var(--vio);border-color:var(--vio)}
+/* login do exercício 2 */
+.login2{max-width:440px}
+.login2 input{width:100%}
+.login2 input[readonly]{color:var(--mut);background:var(--soft)}
+.counter{font:13px var(--mono);color:var(--mut);margin-top:12px}
+.counter b{color:var(--vio);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{font:13px var(--mono);background:var(--soft);border:1px solid var(--line);color:var(--fg);padding:6px 11px;border-radius:7px;cursor:pointer}
+.chip:hover{border-color:var(--vio);background:#efeaff}
+.opt{display:flex;gap:10px;align-items:flex-start;margin:4px 0;font-size:14px;color:var(--fg)}
+.opt input{width:auto;margin:3px 0 0;flex:none}
+</style>
 </head>
 <body>
 <header class="top"><div class="in">
@@ -14,51 +59,168 @@
 <div class="page-head"><div class="wrap" style="max-width:860px">
   <span class="pill">Exercícios</span>
   <h1>Prática de Vulnerabilidades</h1>
+  <p>Três falhas para explorar com as tuas próprias mãos. Cada uma, quando resolvida, devolve uma <code>LAB{…}</code>. Tudo corre neste computador.</p>
 </div></div>
 
 <main class="doc">
 
-  <section class="lab a" id="idor">
-    <h2>1. Broken Access Control (IDOR)</h2>
-    <p>Este endpoint devolve perfis pelo número no URL e não verifica quem pergunta. Existe um perfil que não devia ser público. Encontra-o.</p>
-    <p><code>GET /api/lab/idor/1</code></p>
-    <div class="row">
-      <div><label for="i1">ID do perfil</label><input id="i1" value="1"></div>
-      <button class="btn" id="b1">Pedir perfil</button>
+  <!-- ============ 1. IDOR ============ -->
+  <section class="lab a" id="idor" data-key="idor">
+    <div class="lab-top"><h2>1. Broken Access Control</h2><span class="badge">por resolver</span></div>
+    <p class="goal">Tens sessão iniciada na conta <b>102</b>. A autenticação sabe quem és; falta a autorização. Lê a nota privada da conta <b>Administração</b>. <a href="./#teoria">Rever a teoria</a></p>
+
+    <div class="block">
+      <h3>Directório de membros <span class="hint">GET, sem campos privados</span></h3>
+      <p class="goal">Começa por ver que contas existem. Este endpoint está correto: só mostra id e nome.</p>
+      <div class="con">
+        <div class="bar"><span class="verb">GET</span><input class="path" value="/api/lab/membros" readonly><button class="send" data-get>Enviar</button></div>
+        <pre class="res" id="r-dir"></pre>
+      </div>
     </div>
-    <pre class="out" id="o1"></pre>
-  </section>
 
-  <section class="lab b" id="jwt">
-    <h2>2. Broken Authentication (JWT)</h2>
-    <p>Recebe um token de utilizador normal. O segredo de assinatura é <code>secret</code>. Decodifica o token, muda <code>role</code> para <code>admin</code>, assina de novo (por exemplo em jwt.io) e envia.</p>
-    <button class="btn ghost" id="b2a">Obter token</button>
-    <pre class="out" id="o2a"></pre>
-    <label for="i2">Token alterado</label>
-    <div class="row"><input id="i2"><button class="btn" id="b2">Enviar</button></div>
-    <pre class="out" id="o2"></pre>
-  </section>
-
-  <section class="lab c3" id="supply">
-    <h2>3. Supply Chain</h2>
-    <p>A aplicação depende de código de terceiros. Na pasta do projeto (onde está o <code>composer.lock</code>) corre <code>php audit.php</code> e descobre qual é o package vulnerável que ela usa.</p>
-    <div class="row">
-      <div><label for="i3">Nome do package (vendor/nome)</label><input id="i3"></div>
-      <button class="btn" id="b3">Responder</button>
+    <div class="block">
+      <h3>Abrir uma conta <span class="hint">muda o número no caminho</span></h3>
+      <p class="goal">Este endpoint devolve a conta inteira e não verifica se é a tua. Começa no teu perfil e chega ao da Administração.</p>
+      <div class="con">
+        <div class="bar"><span class="verb">GET</span><input class="path" id="p-conta" value="/api/lab/conta/102" spellcheck="false"><button class="send" data-get>Enviar</button></div>
+        <pre class="res" id="r-conta"></pre>
+      </div>
+      <div class="note" id="n-idor" role="status"></div>
     </div>
-    <pre class="out" id="o3"></pre>
   </section>
 
-  <p style="margin-top:30px"><a class="btn" href="app">Começa o CTF</a></p>
+  <!-- ============ 2. Authentication Failures ============ -->
+  <section class="lab b" id="auth" data-key="auth">
+    <div class="lab-top"><h2>2. Authentication Failures</h2><span class="badge">por resolver</span></div>
+    <p class="goal">A palavra-passe do administrador é fraca: é uma das mais comuns. Como o login não limita tentativas, podes testá-las uma a uma até entrar. <a href="./#teoria">Rever a teoria</a></p>
+
+    <div class="block">
+      <h3>Entrar na conta de administrador <span class="hint">tenta à vontade</span></h3>
+      <div class="login2">
+        <label class="flabel">Utilizador</label>
+        <input id="au-user" value="admin@cloudnotes.local" readonly>
+        <label class="flabel">Palavra-passe</label>
+        <div class="row"><input id="au-pass" placeholder="clica numa da lista em baixo" spellcheck="false"><button class="btn sm" id="au-go">Entrar</button></div>
+        <div class="counter">Tentativas falhadas: <b id="au-n">0</b></div>
+        <div class="note" id="n-auth" role="status"></div>
+      </div>
+      <p class="goal" style="margin-top:14px">Não precisas de adivinhar: a palavra-passe do admin é uma destas, retiradas das listas de senhas mais usadas. Carrega numa para a testar e vai descendo até entrares.</p>
+      <div class="chips" id="au-dic"></div>
+    </div>
+
+    <div class="block">
+      <h3>Agora trava o ataque</h3>
+      <p class="goal">Liga a defesa e repete a lista: ao fim de poucas tentativas, o servidor bloqueia a conta e a lista deixa de servir.</p>
+      <label class="opt"><input type="checkbox" id="au-def"> Bloquear a conta após 3 tentativas falhadas</label>
+    </div>
+  </section>
+
+  <!-- ============ 3. Supply Chain ============ -->
+  <section class="lab c3" id="supply" data-key="supply">
+    <div class="lab-top"><h2>3. Supply Chain</h2><span class="badge">por resolver</span></div>
+    <p class="goal">A falha está numa dependência, não no teu código. Encontra-a, explora-a e corrige-a a atualizar o package. <a href="./#teoria">Rever a teoria</a></p>
+
+    <div class="block">
+      <h3>3.1 Auditar as dependências</h3>
+      <p class="goal">Estas são as dependências reais do site. Corre a auditoria (ou <code>php audit.php</code> no terminal) e diz qual é o package afetado e a primeira versão segura.</p>
+      <div class="con c3">
+        <div class="bar"><span class="verb">GET</span><input class="path" value="/api/lab/audit" readonly><button class="send" data-get id="s-aud">Enviar</button></div>
+        <pre class="res" id="r-aud"></pre>
+      </div>
+      <div class="mini">
+        <div><label class="flabel">package afetado</label><input id="pkg" placeholder="vendor/nome" spellcheck="false"></div>
+        <div><label class="flabel">primeira versão segura</label><input id="fix" placeholder="0.0.0" spellcheck="false"></div>
+        <button class="btn sm" id="s-ans">Confirmar</button>
+      </div>
+      <div class="note" id="n-aud" role="status"></div>
+    </div>
+
+    <div class="block">
+      <h3>3.2 Explorar e corrigir</h3>
+      <p class="goal">A tua conta guarda o tema através dessa biblioteca. A versão <code>1.2.0</code> deixa escrever no caminho especial <code>__proto__</code>, que afeta objetos de outras contas. Consegue mudar o <code>tema_de_outro</code> sem lhe tocar. Depois instala a versão segura e repete.</p>
+      <div class="con c3">
+        <div class="bar"><span class="verb">POST</span><input class="path" value="/api/lab/preferencia" readonly><button class="send" id="s-pref">Enviar</button></div>
+        <textarea id="b-pref" rows="5" spellcheck="false">{
+  "versao": "1.2.0",
+  "path": "tema",
+  "value": "escuro"
+}</textarea>
+        <pre class="res" id="r-pref"></pre>
+      </div>
+      <div class="note" id="n-pref" role="status"></div>
+    </div>
+  </section>
+
+  <div class="mini" style="margin-top:30px"><a class="btn sm" href="app">Começar o CTF</a><button class="btn ghost sm" id="clear">Limpar progresso</button></div>
 </main>
+
 <script>
-const $=id=>document.getElementById(id);
-const j=async(u,o)=>JSON.stringify(await (await fetch(u,o)).json(),null,2);
-const P=b=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
-$('b1').onclick=async()=>$('o1').textContent=await j('api/lab/idor/'+encodeURIComponent($('i1').value));
-$('b2a').onclick=async()=>$('o2a').textContent=await j('api/lab/jwt/token');
-$('b2').onclick=async()=>$('o2').textContent=await j('api/lab/jwt',P({token:$('i2').value}));
-$('b3').onclick=async()=>$('o3').textContent=await j('api/lab/supply',P({answer:$('i3').value}));
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+async function call(method,path,body){
+  const o={method,headers:{'Content-Type':'application/json'}};
+  if(body!==undefined)o.body=typeof body==='string'?body:JSON.stringify(body);
+  const r=await fetch(path.replace(/^\/api\//,'api/'),o);
+  let d;try{d=await r.json()}catch(e){d={erro:'resposta não é JSON'}}
+  return {s:r.status,d};
+}
+const render=(id,r)=>$(id).innerHTML='<span class="st">HTTP '+r.s+'</span>\n'+JSON.stringify(r.d,null,2);
+const note=(id,ok,t)=>{const n=$(id);n.className='note '+(ok?'ok':'no');n.textContent=t};
+const flagged=d=>JSON.stringify(d).includes('LAB{');
+
+// progresso (só neste browser)
+const KEY='vulnlab-labs';
+let done=new Set();try{done=new Set(JSON.parse(localStorage.getItem(KEY))||[])}catch(e){}
+function paint(){$$('.lab').forEach(l=>{const d=done.has(l.dataset.key);l.classList.toggle('solved',d);l.querySelector('.badge').textContent=d?'resolvido':'por resolver'})}
+function solve(k){done.add(k);try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(e){}paint()}
+$('#clear').onclick=()=>{done.clear();try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+
+// ---- 1. IDOR ----
+$$('#idor .send[data-get]').forEach(b=>b.onclick=async()=>{
+  const con=b.closest('.con'),path=con.querySelector('.path').value.trim();
+  const id=con.querySelector('.res').id==='r-dir'?'#r-dir':'#r-conta';
+  if(!/^\/api\/lab\/(membros|conta\/\d{1,7})$/.test(path))return render(id,{s:'—',d:{erro:'caminho inválido'}});
+  const r=await call('GET',path);render(id,r);
+  if(id==='#r-conta'){
+    if(flagged(r.d)){solve('idor');note('#n-idor',true,'IDOR explorado. O servidor sabia que eras a conta 102, mas serviu a 1 na mesma: faltou comparar o dono do recurso com a sessão.')}
+    else if(r.d.id===102)note('#n-idor',false,'Esta é a tua conta. Qual é o id da Administração no directório?');
+    else if(r.d&&r.d.id)note('#n-idor',false,'Conta '+r.d.id+' aberta, mas sem nota privada. Continua.');
+  }
+});
+
+// ---- 2. Authentication Failures (força bruta) ----
+let auN=0;
+const DIC=['123456','password','qwerty','admin','primavera','benfica','cloudnotes','outono2024'];
+DIC.forEach(p=>{const c=document.createElement('button');c.className='chip';c.textContent=p;
+  c.onclick=()=>{$('#au-pass').value=p;$('#au-pass').focus()};$('#au-dic').append(c)});
+async function tryLogin(){
+  const def=$('#au-def').checked;
+  const r=await call('POST','/api/lab/login',{user:$('#au-user').value,pass:$('#au-pass').value,tentativas:auN,defesa:def});
+  if(r.s===200){solve('auth');note('#n-auth',true,'Entraste à '+(auN+1)+'.ª tentativa. O admin usou "primavera" — uma estação do ano, das palavras-passe mais reutilizadas — e o servidor nunca te travou. '+(def?'':'Liga a defesa aqui em baixo e vê a diferença.'));return}
+  if(r.s===429){note('#n-auth',false,'Conta bloqueada às 3 tentativas. Com este limite, a lista de palavras-passe deixa de servir de nada.');return}
+  auN++;$('#au-n').textContent=auN;
+  note('#n-auth',false,def?'Palavra-passe errada. Faltam '+Math.max(0,3-auN)+' tentativas para o bloqueio.':'Palavra-passe errada, mas podes continuar a tentar à vontade: é esse o problema.');
+}
+$('#au-go').onclick=tryLogin;
+$('#au-pass').addEventListener('keydown',e=>{if(e.key==='Enter')tryLogin()});
+$('#au-def').onchange=()=>{auN=0;$('#au-n').textContent=0;note('#n-auth',false,$('#au-def').checked?'Defesa ligada. Tenta a lista outra vez.':'Defesa desligada.')};
+
+// ---- 3. Supply Chain ----
+let avisos=null;
+$('#s-aud').onclick=async()=>{const r=await call('GET','/api/lab/audit');avisos=r.d.avisos;render('#r-aud',r)};
+$('#s-ans').onclick=()=>{
+  if(!avisos)return note('#n-aud',false,'Corre primeiro a auditoria.');
+  const a=avisos.find(x=>x.package===$('#pkg').value.trim().toLowerCase());
+  if(!a)return note('#n-aud',false,'Esse package não tem aviso. Lê o campo "affected": a versão instalada é anterior a qual?');
+  $('#fix').value.trim()===a.fixed?note('#n-aud',true,'Certo. Tudo o que for anterior a '+a.fixed+' está afetado, incluindo a '+a.instalada+' instalada.')
+    :note('#n-aud',false,'Package certo. "affected" diz "anterior a": qual é a primeira versão já segura?');
+};
+$('#s-pref').onclick=async()=>{
+  const r=await call('POST','/api/lab/preferencia',$('#b-pref').value);render('#r-pref',r);
+  if(flagged(r.d)){solve('supply');note('#n-pref',true,'Poluição conseguida: escreveste no __proto__ e mudaste o tema de outra conta, sem um único erro no teu código. Agora põe "versao":"1.2.1" e repete o mesmo pedido.')}
+  else if(r.s===400&&/__proto__/.test(r.d.error||''))note('#n-pref',done.has('supply'),done.has('supply')?'Corrigido: a versão nova recusa o caminho. Atualizar a dependência fechou a falha.':'Esta versão já recusa o caminho. Explora primeiro com a 1.2.0.');
+  else note('#n-pref',false,'O tema de outro não mudou. Precisas de um caminho que escreva fora das tuas preferências: vê o nome do caminho especial no aviso da auditoria.');
+};
+paint();
 </script>
 </body>
 </html>

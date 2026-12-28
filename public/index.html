@@ -55,15 +55,18 @@
   <div class="txt">
     <div class="tag"><span>A07</span>OWASP 2021</div>
     <h2>Authentication Failures</h2>
-    <p>Uma falha de autenticação é uma vulnerabilidade de cibersegurança que ocorre quando os mecanismos responsáveis por confirmar a identidade de um utilizador, dispositivo ou sistema são fracos, estão mal configurados ou podem ser facilmente contornados. Quando o sistema não consegue verificar de forma fiável quem está a tentar aceder aos recursos, um atacante pode assumir a identidade de um utilizador legítimo e obter controlo sobre a conta.</p>
-    <p>Esta vulnerabilidade pode manifestar-se através da utilização de palavras-passe fracas ou predefinidas, da ausência de proteção contra ataques de força bruta ou <em>credential stuffing</em>, que consiste em testar automaticamente milhares de combinações obtidas em acessos vazados, e da falta de autenticação multifator (MFA). Também podem existir falhas na gestão de sessões, como tokens que não expiram após terminar a sessão, identificadores previsíveis ou expostos no URL e processos inseguros de recuperação de palavra-passe, permitindo que terceiros sequestram contas sem conhecerem as credenciais originais.</p>
-    <p>Num JWT, por exemplo, o conteúdo é dividido em três partes. Se o segredo utilizado para assinar o token for fraco, qualquer pessoa pode descobri-lo, alterar o <code>role</code> para <code>admin</code> e voltar a assinar o token, fazendo com que o servidor o aceite.</p>
-    <a class="more" href="lab#jwt">Praticar com JWT →</a>
+    <p>A autenticação é o processo que confirma que és mesmo quem dizes ser, quase sempre através de uma palavra-passe. Esta proteção falha quando as palavras-passe são fracas ou são as que vêm de fábrica, e quando o sistema deixa tentar entrar as vezes que forem precisas.</p>
+    <p>Aí o atacante não precisa de sorte: pega numa lista de palavras-passe comuns, a que se chama dicionário, e testa-as uma a uma até alguma funcionar. É o <em>ataque de força bruta</em>, tão mais rápido quanto mais fraca for a palavra-passe e menos o sistema o travar.</p>
+    <p>Defende-se com palavras-passe longas e únicas, limitando as tentativas (bloquear ou abrandar a conta ao fim de algumas falhas) e exigindo um segundo fator (MFA): um código que o atacante não tem, mesmo que acerte na palavra-passe. A sessão aberta depois do login também tem de ser protegida; se puder ser copiada ou falsificada, como acontece com o JWT no desafio, o atacante entra sem sequer saber a palavra-passe.</p>
+    <a class="more" href="lab#auth">Praticar &rarr;</a>
   </div>
   <div class="win">
-    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">cookie: token</span></div>
-    <div class="jwt"><span class="h">eyJhbGciOiJIUzI1NiJ9</span>.<span class="p">eyJpZCI6MSwicm9sZSI6InVzZXIifQ</span>.<span class="g">kT3xq9…</span></div>
-    <div class="dec">payload: { "id": 1, "role": "<b>user</b>" }<br>mudar para → "role": "<b>admin</b>"</div>
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">POST /login</span></div>
+<pre><span class="c">// a testar a lista de sempre</span>
+pass=<span class="s">123456</span>     <span class="r">401</span>
+pass=<span class="s">password</span>   <span class="r">401</span>
+pass=<span class="s">qwerty</span>     <span class="r">401</span>
+pass=<span class="s">primavera</span>  <span class="k">200 entrou</span></pre>
   </div>
 </div></section>
 
